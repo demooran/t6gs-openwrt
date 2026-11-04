@@ -282,7 +282,6 @@ jobs:
             DEVICE_MODEL := 360 T6GS
             DEVICE_DTS := mt7621_qihoo_360t6gs
             IMAGE_SIZE := 125000k
-            IMAGE/firmware.bin := append-kernel | pad-to $$(KERNEL_SIZE) | append-ubi | check-size
             DEVICE_PACKAGES += kmod-mt7915-firmware
           endef
           TARGET_DEVICES += qihoo_360t6gs
