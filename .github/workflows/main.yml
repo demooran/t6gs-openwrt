@@ -478,12 +478,11 @@ jobs:
           ls -lh "$DIR"
 
           INITRAMFS="$DIR/immortalwrt-ramips-mt7621-qihoo_360t6gs-initramfs-kernel.bin"
-          FIRMWARE="$DIR/immortalwrt-ramips-mt7621-qihoo_360t6gs-squashfs-firmware.bin"
           SYSUPGRADE="$DIR/immortalwrt-ramips-mt7621-qihoo_360t6gs-squashfs-sysupgrade.bin"
 
           echo "===== T6GS images ====="
 
-          for f in "$INITRAMFS" "$FIRMWARE" "$SYSUPGRADE"; do
+          for f in "$INITRAMFS" "$SYSUPGRADE"; do
             if [ -s "$f" ]; then
               echo "[OK] $(basename "$f")"
             else
@@ -496,7 +495,6 @@ jobs:
 
           sha256sum \
             "$(basename "$INITRAMFS")" \
-            "$(basename "$FIRMWARE")" \
             "$(basename "$SYSUPGRADE")" > sha256sums.txt
 
           cat sha256sums.txt
@@ -508,7 +506,6 @@ jobs:
           name: ImmortalWrt-25.12-360T6GS-MT7621
           path: |
             openwrt/bin/targets/ramips/mt7621/immortalwrt-ramips-mt7621-qihoo_360t6gs-initramfs-kernel.bin
-            openwrt/bin/targets/ramips/mt7621/immortalwrt-ramips-mt7621-qihoo_360t6gs-squashfs-firmware.bin
             openwrt/bin/targets/ramips/mt7621/immortalwrt-ramips-mt7621-qihoo_360t6gs-squashfs-sysupgrade.bin
             openwrt/bin/targets/ramips/mt7621/sha256sums.txt
           if-no-files-found: error
