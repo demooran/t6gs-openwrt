@@ -1,4 +1,3 @@
-
 name: Build ImmortalWrt 25.12 - Qihoo 360 T6GS
 
 on:
@@ -478,31 +477,29 @@ jobs:
           echo "===== Generated images ====="
           ls -lh "$DIR"
 
+          INITRAMFS="$DIR/immortalwrt-ramips-mt7621-qihoo_360t6gs-initramfs-kernel.bin"
+          FIRMWARE="$DIR/immortalwrt-ramips-mt7621-qihoo_360t6gs-squashfs-firmware.bin"
+          SYSUPGRADE="$DIR/immortalwrt-ramips-mt7621-qihoo_360t6gs-squashfs-sysupgrade.bin"
+
           echo "===== T6GS images ====="
 
-          find "$DIR" -maxdepth 1 -type f \
-            \( -name '*qihoo_360t6gs*' -o -name 'firmware.bin' \) \
-            -print
-
-          test -s "$DIR/firmware.bin" || {
-            echo "Missing firmware.bin"
-            exit 1
-          }
-
-          SYSUPGRADE=$(find "$DIR" -maxdepth 1 \
-            -name '*qihoo_360t6gs*sysupgrade.bin' \
-            -print -quit)
-
-          if [ -z "$SYSUPGRADE" ]; then
-            echo "Missing T6GS sysupgrade image"
-            exit 1
-          fi
-
-          echo "SYSUPGRADE=$SYSUPGRADE" >> "$GITHUB_ENV"
+          for f in "$INITRAMFS" "$FIRMWARE" "$SYSUPGRADE"; do
+            if [ -s "$f" ]; then
+              echo "[OK] $(basename "$f")"
+            else
+              echo "Missing or empty: $(basename "$f")"
+              exit 1
+            fi
+          done
 
           cd "$DIR"
 
-          sha256sum firmware.bin "$SYSUPGRADE" > sha256sums.txt
+          sha256sum \
+            "$(basename "$INITRAMFS")" \
+            "$(basename "$FIRMWARE")" \
+            "$(basename "$SYSUPGRADE")" > sha256sums.txt
+
+          cat sha256sums.txt
 
       # 13. Upload firmware
       - name: Upload T6GS firmware
@@ -510,7 +507,10 @@ jobs:
         with:
           name: ImmortalWrt-25.12-360T6GS-MT7621
           path: |
-            openwrt/bin/targets/ramips/mt7621/
+            openwrt/bin/targets/ramips/mt7621/immortalwrt-ramips-mt7621-qihoo_360t6gs-initramfs-kernel.bin
+            openwrt/bin/targets/ramips/mt7621/immortalwrt-ramips-mt7621-qihoo_360t6gs-squashfs-firmware.bin
+            openwrt/bin/targets/ramips/mt7621/immortalwrt-ramips-mt7621-qihoo_360t6gs-squashfs-sysupgrade.bin
+            openwrt/bin/targets/ramips/mt7621/sha256sums.txt
           if-no-files-found: error
           compression-level: 6
           retention-days: 30
